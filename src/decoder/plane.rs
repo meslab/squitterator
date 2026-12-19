@@ -63,6 +63,12 @@ pub struct Plane {
     pub last_type_code: u32,
     pub last_df: u32,
     pub adsb_version: Option<u32>,
+    pub emergency_state: Option<u32>,
+    pub selected_heading: Option<u32>,
+    pub communication_capability: Option<u32>,
+    pub operational_mode: Option<u32>,
+    pub nacp: Option<u32>,
+    pub nic_baro: Option<u32>,
 }
 
 impl Plane {
@@ -115,6 +121,12 @@ impl Plane {
             last_type_code: 0,
             last_df: 0,
             adsb_version: None,
+            emergency_state: None,
+            selected_heading: None,
+            communication_capability: None,
+            operational_mode: None,
+            nacp: None,
+            nic_baro: None,
         }
     }
 

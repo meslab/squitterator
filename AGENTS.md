@@ -15,7 +15,7 @@ Data flow: `main` -> `spawn_reader_thread` (`src/reader.rs`) -> `get_message` ->
 ## Toolchain / gotchas
 
 - Edition 2024 with let-chains (`if let Some(x) = ... && cond`); requires Rust >= 1.85.
-- `Cargo.lock` is gitignored but present locally; `make build` / `make release` run `cargo update` first.
+- `Cargo.lock` is tracked (gitignored files are only `/target` and `**.log`); `make build` / `make release` run `cargo update` first.
 - Logging is off unless `-l/--error-log FILE` is passed. Logs are written to that file, not stderr; `RUST_LOG` alone has no effect, and `-M` only works together with `-l`.
 - `main` switches to the terminal alternate screen and clears it on every refresh. Use `-i Q` for headless runs. File mode exits at EOF; `-t host:port` reconnects forever every 5s.
 - `-F/--format` is declared in `src/arguments.rs` but never read; don't assume it filters input.

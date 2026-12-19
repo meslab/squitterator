@@ -12,7 +12,7 @@ use crate::decoder::{ma_code, me_code};
 
 pub fn altitude(message: &[u32], df: u32) -> Option<u32> {
     let code = match df {
-        17 => me_code(message),
+        17 | 18 => me_code(message),
         _ => ma_code(message),
     };
 

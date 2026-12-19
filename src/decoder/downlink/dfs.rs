@@ -8,6 +8,7 @@ use std::{
 use log::debug;
 
 use super::{Ext, Mds, Srt, get_downlink_format};
+use crate::decoder::get_capability;
 
 #[derive(Debug)]
 pub enum DF {
@@ -55,6 +56,16 @@ impl Downlink for DF {
                 let dl = match value {
                     0..=16 => DF::SRT(Srt::from_message(message)?),
                     17 => DF::EXT(Ext::from_message(message)?),
+                    // On DF18 bits 6-8 are the Communication Session ID, not
+                    // the ADS-B capability. Decode as extended squitter only
+                    // the values carrying ME payloads shaped like ADS-B:
+                    // DO-260B marks CF 0/1/6 as ADS-B ("shall"), and 2/5 are
+                    // TIS-B/FTIS, accepted following dump1090's precedent.
+                    // Reject the rest so the reader drops the frame.
+                    18 => match get_capability(message) {
+                        0 | 1 | 2 | 5 | 6 => DF::EXT(Ext::from_message(message)?),
+                        _ => return Err("unsupported DF18 CF"),
+                    },
                     20 | 21 => DF::MDS(Mds::from_message(message)?),
                     _ => DF::SRT(Srt::new()),
                 };

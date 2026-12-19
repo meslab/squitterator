@@ -21,6 +21,17 @@ pub struct Ext {
     pub vrate_source: Option<char>,
     pub surveillance_status: Option<char>,
     pub adsb_version: Option<u32>,
+    pub emergency_state: Option<u32>,
+    pub squawk: Option<u32>,
+    pub threat_encounter: Option<char>,
+    pub selected_altitude: Option<u32>,
+    pub target_altitude_source: Option<char>,
+    pub barometric_pressure_setting: Option<u32>,
+    pub selected_heading: Option<u32>,
+    pub communication_capability: Option<u32>,
+    pub operational_mode: Option<u32>,
+    pub nacp: Option<u32>,
+    pub nic_baro: Option<u32>,
 }
 
 impl Default for Ext {
@@ -53,6 +64,17 @@ impl Ext {
             vrate_source: None,
             surveillance_status: None,
             adsb_version: None,
+            emergency_state: None,
+            squawk: None,
+            threat_encounter: None,
+            selected_altitude: None,
+            target_altitude_source: None,
+            barometric_pressure_setting: None,
+            selected_heading: None,
+            communication_capability: None,
+            operational_mode: None,
+            nacp: None,
+            nic_baro: None,
         }
     }
 }

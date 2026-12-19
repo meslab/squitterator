@@ -49,8 +49,34 @@ impl Ext {
         self.surveillance_status = Some(decoder::surveillance_status(message));
     }
 
+    fn update_mt_28(&mut self, message: &[u32]) {
+        match self.message_type.1 {
+            1 => {
+                self.emergency_state = decoder::emergency_state(message);
+                self.squawk = decoder::identity_squawk(message);
+            }
+            2 => {
+                self.threat_encounter = decoder::threat_encounter(message);
+            }
+            _ => {}
+        }
+    }
+
+    fn update_mt_29(&mut self, message: &[u32]) {
+        let state = decoder::target_state(message);
+        self.selected_altitude = state.selected_altitude;
+        self.target_altitude_source = state.target_altitude_source;
+        self.barometric_pressure_setting = state.barometric_pressure_setting;
+        self.selected_heading = state.selected_heading;
+    }
+
     fn update_mt_31(&mut self, message: &[u32]) {
         self.adsb_version = decoder::version(message);
+        let status = decoder::operational_status(message);
+        self.communication_capability = status.communication_capability;
+        self.operational_mode = status.operational_mode;
+        self.nacp = status.nacp;
+        self.nic_baro = status.nic_baro;
     }
 }
 
@@ -65,7 +91,11 @@ impl decoder::Downlink for Ext {
         if let Some(df) = decoder::get_downlink_format(message) {
             self.df = Some(df);
             self.icao = decoder::get_icao(message, df);
-            self.capability = decoder::get_capability(message);
+            // Bits 6-8 are the Communication Session ID on DF18, not the
+            // ADS-B capability, so only DF17 frames populate this field.
+            if df == 17 {
+                self.capability = decoder::get_capability(message);
+            }
             self.message_type = decoder::get_message_type(message);
             match self.message_type.0 {
                 1..=4 => {
@@ -79,6 +109,12 @@ impl decoder::Downlink for Ext {
                 }
                 20..=22 => {
                     self.update_mt_20_22(message);
+                }
+                28 => {
+                    self.update_mt_28(message);
+                }
+                29 => {
+                    self.update_mt_29(message);
                 }
                 31 => {
                     self.update_mt_31(message);
