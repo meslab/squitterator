@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>squitterator — ADS-B / Mode S decoder for the terminal</title>
+  <meta name="description" content="squitterator decodes 1090 MHz ADS-B and Mode S squitters from a capture file or a live TCP feed and renders a live aircraft table in your terminal. Written in Rust.">
+  <meta property="og:title" content="squitterator — ADS-B / Mode S decoder">
+  <meta property="og:description" content="Decode 1090ES and Mode S downlink frames, track every aircraft, and watch it live in your terminal.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://meslab.github.io/squitterator/">
+  <meta name="theme-color" content="#070a0f">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b111a'/%3E%3Cpath d='M24 72 L50 30 L76 72' stroke='%2338bdf8' stroke-width='8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='50' cy='62' r='7' fill='%2322d3ee'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/site.css">
+  <script>document.documentElement.classList.remove('no-js');</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./" aria-label="squitterator home">
+        <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M3 20h18"/><path d="M6 20v-3"/><path d="M10 20v-7"/><path d="M14 20V9"/><path d="M18 20V5"/>
+        </svg>
+        <span>squitterator</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="#features">Features</a>
+        <a href="#install">Install</a>
+        <a href="#release">Release</a>
+        <a href="#docs">Docs</a>
+        <a class="btn btn-ghost btn-sm" href="https://github.com/meslab/squitterator">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-inner">
+        <p class="eyebrow">1090 MHz · Mode S · ADS-B · Rust</p>
+        <h1>See every aircraft<br><span class="grad">in your terminal.</span></h1>
+        <p class="lede">squitterator decodes 1090ES and Mode S downlink frames from a capture file or a live TCP feed, then renders a continuously updated table of every aircraft it hears.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" data-release-notes href="https://github.com/meslab/squitterator/releases/latest">Get the latest release</a>
+          <a class="btn btn-ghost" href="https://github.com/meslab/squitterator">View on GitHub</a>
+        </div>
+        <p class="release-pill" role="status" aria-live="polite">
+          <span class="dot" aria-hidden="true"></span>
+          <span>latest release:</span>
+          <strong data-release-version>latest release</strong>
+        </p>
+        <ul class="chips" aria-label="Highlights">
+          <li>DF 0–24 routing</li>
+          <li>ME types 1–31</li>
+          <li>ES v2 · TC 28/29/31</li>
+          <li>CPR → lat/lon</li>
+          <li>BDS 1.7 · 4.0 · 4.4 · 4.5 · 5.0 · 6.0</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="wrap">
+        <p class="kicker">What it does</p>
+        <h2>A complete decoder, not a viewer</h2>
+        <p class="section-lede">From raw parity bits to a sorted aircraft table — every layer is decoded in-tree.</p>
+        <div class="grid">
+          <article class="card">
+            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19h16"/><path d="M7 19v-4"/><path d="M11 19v-8"/><path d="M15 19V9"/><path d="M19 19V5"/>
+            </svg>
+            <h3>Mode S &amp; ADS-B</h3>
+            <p>Short squitters, extended squitter DF 17/18 (ME types 1–31), Comm-B DF 20/21 with BDS inference, and the ES v2 Aircraft Status, Target State and Operational Status messages.</p>
+          </article>
+          <article class="card">
+            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M3 14h18"/><path d="M9 4v16"/>
+            </svg>
+            <h3>Live terminal table</h3>
+            <p>Aircraft are tracked, refreshed on an interval, sorted by the columns you choose, and aged out after a configurable timeout.</p>
+          </article>
+          <article class="card">
+            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2.1 4.9-4.9 2.1 2.1-4.9z"/>
+            </svg>
+            <h3>Distance from your receiver</h3>
+            <p>Set your observer position once and every aircraft gets its great-circle (haversine) distance computed and displayed.</p>
+          </article>
+          <article class="card">
+            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3"/><path d="M13 15h4"/>
+            </svg>
+            <h3>File or live feed</h3>
+            <p>Decode a capture and exit at EOF, or stream from a TCP source with automatic reconnects every five seconds.</p>
+          </article>
+          <article class="card">
+            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/>
+            </svg>
+            <h3>Rich field extraction</h3>
+            <p>ICAO address, callsign, CPR position, pressure and GNSS altitude, ground speed and track, vertical rate, squawk, category, country, registration, wind and temperature.</p>
+          </article>
+          <article class="card">
+            <svg class="card-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4z"/><path d="M17 3l4 4"/>
+            </svg>
+            <h3>Inspection tools</h3>
+            <p>Count squitters by downlink format, filter to specific DFs, and dump decoded downlinks or raw frames to a log for analysis.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="install" class="section">
+      <div class="wrap narrow">
+        <p class="kicker">Install</p>
+        <h2>Build it in one command</h2>
+        <p class="section-lede">Requires Rust 1.85 or newer (edition 2024). <code>make install</code> builds a release binary, strips it, and copies it to <code>~/.local/bin</code>.</p>
+        <div class="code">
+          <div class="code-bar">
+            <span class="code-title">shell</span>
+            <button class="copy" type="button" data-copy="git clone https://github.com/meslab/squitterator.git
+cd squitterator
+make install">Copy</button>
+          </div>
+          <pre><code>git clone https://github.com/meslab/squitterator.git
+cd squitterator
+make install   # release build, stripped, copied to ~/.local/bin</code></pre>
+        </div>
+        <p class="hint">Then run <code>squitterator -s rec/squitters.txt</code> for a capture, or <code>squitterator -t &lt;host&gt;:&lt;port&gt;</code> for a live feed.</p>
+      </div>
+    </section>
+
+    <section id="release" class="section">
+      <div class="wrap narrow">
+        <p class="kicker">Latest release</p>
+        <h2>Straight from GitHub</h2>
+        <p class="section-lede">This page resolves the newest published release at load time — no hard-coded version.</p>
+        <div class="release-card">
+          <div class="release-info">
+            <div class="release-tag">
+              <span class="dot" aria-hidden="true"></span>
+              <strong data-release-version>latest release</strong>
+            </div>
+            <p class="release-date" data-release-date></p>
+            <p class="release-status" data-release-status aria-live="polite">Links open the latest published release on GitHub.</p>
+          </div>
+          <div class="release-actions">
+            <a class="btn btn-primary btn-sm" data-release-zip href="https://github.com/meslab/squitterator/releases/latest">Download .zip</a>
+            <a class="btn btn-ghost btn-sm" data-release-tar href="https://github.com/meslab/squitterator/releases/latest">Download .tar.gz</a>
+            <a class="btn btn-ghost btn-sm" data-release-notes href="https://github.com/meslab/squitterator/releases/latest">Release notes</a>
+            <a class="btn btn-ghost btn-sm" href="https://github.com/meslab/squitterator/releases">All releases</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="flow" class="section">
+      <div class="wrap">
+        <p class="kicker">Under the hood</p>
+        <h2>One frame, six steps</h2>
+        <p class="section-lede">Frames are stored as hex nibbles with 1-based, MSB-first bit positions — the same ruler used by <code>rec/ruler.txt</code>.</p>
+        <ol class="flow" aria-label="Decode pipeline">
+          <li><span>main</span></li>
+          <li><span>spawn_reader_thread</span></li>
+          <li><span>get_message</span></li>
+          <li><span>DF::from_message</span></li>
+          <li><span>Planes::update_aircraft</span></li>
+          <li><span>Plane::update</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="docs" class="section">
+      <div class="wrap">
+        <p class="kicker">Documentation</p>
+        <h2>Go deeper</h2>
+        <div class="grid grid-2">
+          <a class="card card-link" href="https://github.com/meslab/squitterator/blob/main/README.md">
+            <h3>README <span aria-hidden="true">→</span></h3>
+            <p>Quick start, every flag, input formats and the sample captures in <code>rec/</code>.</p>
+          </a>
+          <a class="card card-link" href="https://github.com/meslab/squitterator/blob/main/docs/decoding.md">
+            <h3>Decoding reference <span aria-hidden="true">→</span></h3>
+            <p>DF routing, CRC rules, ME type coverage, ES v2 field conversions and Comm-B/BDS registers.</p>
+          </a>
+          <a class="card card-link" href="https://github.com/meslab/squitterator/releases">
+            <h3>Releases <span aria-hidden="true">→</span></h3>
+            <p>Every version with generated notes and source archives.</p>
+          </a>
+          <a class="card card-link" href="https://github.com/meslab/squitterator/blob/main/LICENSE">
+            <h3>License <span aria-hidden="true">→</span></h3>
+            <p>MIT — use it, fork it, build on it.</p>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>MIT © 2024 MES Lab · Rust · plain HTML/CSS/JS · served by GitHub Pages</p>
+      <p class="footer-links">
+        <a href="https://github.com/meslab/squitterator">GitHub</a>
+        <a href="https://github.com/meslab/squitterator/releases">Releases</a>
+        <a href="https://github.com/meslab/squitterator/issues">Issues</a>
+      </p>
+    </div>
+  </footer>
+
+  <script src="assets/release.js" defer></script>
+</body>
+</html>
