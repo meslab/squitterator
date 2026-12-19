@@ -58,7 +58,7 @@ mod tests {
     }
 
     #[test]
-    fn test_df_22() {
+    fn test_df_20() {
         let squitter = "A020100A10020A80F000004F24AF";
         if let Some(message) = get_message(squitter) {
             let result = get_downlink_format(&message).unwrap_or(0);
