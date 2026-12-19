@@ -53,4 +53,30 @@ mod tests {
         assert!((Utc::now() - plane.timestamp).num_seconds() < 5);
         assert_eq!(plane.last_df, 17);
     }
+
+    #[test]
+    fn test_df18_me19_subtype1_track_paths_agree() {
+        // DF18, ME 19 subtype 1 (airborne position with air-ground referenced
+        // track and ground speed). The default update_from_downlink path and
+        // the -U direct-update path must decode the same values.
+        // ME payload: dir_west = 0, speed_west = 101 kt (bits 47-56),
+        // dir_south = 0, speed_south = 141 kt (bits 58-67), giving a track
+        // of 35 degrees and a groundspeed of 172 kt.
+        let squitter = "9040621D99006511A000000635AC";
+        let message = get_message(squitter).expect("Failed to convert squitter");
+        let downlink = DF::from_message(&message).expect("Failed to build downlink");
+
+        let mut via_downlink = Plane::new();
+        via_downlink.icao = 0x40621D;
+        via_downlink.update_from_downlink(&downlink);
+
+        let mut via_update = Plane::new();
+        via_update.icao = 0x40621D;
+        via_update.update(&message, 18, false);
+
+        assert_eq!(via_downlink.track, via_update.track);
+        assert_eq!(via_downlink.grspeed, via_update.grspeed);
+        assert_eq!(via_update.track, Some(35));
+        assert_eq!(via_update.grspeed, Some(172));
+    }
 }

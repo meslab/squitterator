@@ -65,7 +65,11 @@ impl decoder::Downlink for Ext {
         if let Some(df) = decoder::get_downlink_format(message) {
             self.df = Some(df);
             self.icao = decoder::get_icao(message, df);
-            self.capability = decoder::get_capability(message);
+            // Bits 6-8 are the Communication Session ID on DF18, not the
+            // ADS-B capability, so only DF17 frames populate this field.
+            if df == 17 {
+                self.capability = decoder::get_capability(message);
+            }
             self.message_type = decoder::get_message_type(message);
             match self.message_type.0 {
                 1..=4 => {
