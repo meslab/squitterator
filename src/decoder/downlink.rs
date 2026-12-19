@@ -122,4 +122,81 @@ mod tests {
             );
         }
     }
+
+    /// Extracts the `Ext` downlink from a DF18 squitter, panicking if the
+    /// frame does not decode or does not route to `DF::EXT`.
+    fn df18_ext(squitter: &str) -> crate::decoder::Ext {
+        let message = get_message(squitter).expect("DF18 frame must pass the CRC check");
+        match DF::from_message(&message) {
+            Ok(DF::EXT(ext)) => ext,
+            other => panic!("must route to DF::EXT, got {:?}", other),
+        }
+    }
+
+    #[test]
+    fn test_df18_me28_subtype1_emergency_and_identity() {
+        // ME 28 subtype 1: emergency state 5 (bits 41-43), identity code
+        // 0x0808 (bits 44-56) -> squawk 1200.
+        let ext = df18_ext(&df18_squitter(
+            0,
+            0x40621D,
+            28,
+            1,
+            [0xA, 0x8, 0x0, 0x8, 0, 0, 0, 0, 0, 0, 0, 0],
+        ));
+        assert_eq!(ext.message_type, (28, 1));
+        assert_eq!(ext.emergency_state, Some(5));
+        assert_eq!(ext.squawk, Some(1200));
+    }
+
+    #[test]
+    fn test_df18_me28_subtype2_threat_encounter() {
+        // ME 28 subtype 2: single ACAS threat encounter (message bit 41).
+        let ext = df18_ext(&df18_squitter(
+            0,
+            0x40621D,
+            28,
+            2,
+            [0x8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        ));
+        assert_eq!(ext.message_type, (28, 2));
+        assert_eq!(ext.threat_encounter, Some('\u{2071}'));
+    }
+
+    #[test]
+    fn test_df18_me29_target_state() {
+        // ME 29: altitude source FMS (bit 41), raw altitude 723, raw baro
+        // 511, heading status set (bit 62), raw heading 256.
+        let ext = df18_ext(&df18_squitter(
+            0,
+            0x40621D,
+            29,
+            0,
+            [0xA, 0xD, 0x3, 0xF, 0xF, 0xE, 0, 0, 0, 0, 0, 0],
+        ));
+        assert_eq!(ext.message_type, (29, 0));
+        assert_eq!(ext.selected_altitude, Some(23104));
+        assert_eq!(ext.target_altitude_source, Some('\u{2082}'));
+        assert_eq!(ext.barometric_pressure_setting, Some(1208));
+        assert_eq!(ext.selected_heading, Some(180));
+    }
+
+    #[test]
+    fn test_df18_me31_operational_status() {
+        // ME 31 subtype 0 (airborne), version 2: CC 0x1234, OM 0x5678,
+        // NAC_p 9, NIC_baro 1.
+        let ext = df18_ext(&df18_squitter(
+            0,
+            0x40621D,
+            31,
+            0,
+            [0x1, 0x2, 0x3, 0x4, 0x5, 0x6, 0x7, 0x8, 0x4, 0x9, 0x0, 0x8],
+        ));
+        assert_eq!(ext.message_type, (31, 0));
+        assert_eq!(ext.adsb_version, Some(2));
+        assert_eq!(ext.communication_capability, Some(0x1234));
+        assert_eq!(ext.operational_mode, Some(0x5678));
+        assert_eq!(ext.nacp, Some(9));
+        assert_eq!(ext.nic_baro, Some(1));
+    }
 }

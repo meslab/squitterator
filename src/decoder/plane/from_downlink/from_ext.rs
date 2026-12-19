@@ -20,6 +20,12 @@ impl UpdateFromDownlink<Ext> for Plane {
                 20..=22 => {
                     self.amend_from_ext_20_22(dl);
                 }
+                28 => {
+                    self.amend_from_ext_28(dl);
+                }
+                29 => {
+                    self.amend_from_ext_29(dl);
+                }
                 31 => {
                     self.amend_from_ext_31(dl);
                 }
@@ -84,8 +90,32 @@ impl Plane {
         self.surveillance_status = dl.surveillance_status.unwrap_or(' ');
     }
 
+    fn amend_from_ext_28(&mut self, dl: &Ext) {
+        match dl.message_type.1 {
+            1 => {
+                self.emergency_state = dl.emergency_state;
+                self.squawk = dl.squawk;
+            }
+            2 => {
+                self.threat_encounter = dl.threat_encounter;
+            }
+            _ => {}
+        }
+    }
+
+    fn amend_from_ext_29(&mut self, dl: &Ext) {
+        self.selected_altitude = dl.selected_altitude;
+        self.target_altitude_source = dl.target_altitude_source.unwrap_or(' ');
+        self.barometric_pressure_setting = dl.barometric_pressure_setting;
+        self.selected_heading = dl.selected_heading;
+    }
+
     fn amend_from_ext_31(&mut self, dl: &Ext) {
         self.adsb_version = dl.adsb_version;
+        self.communication_capability = dl.communication_capability;
+        self.operational_mode = dl.operational_mode;
+        self.nacp = dl.nacp;
+        self.nic_baro = dl.nic_baro;
     }
 
     fn amend_cpr(&mut self, dl: &Ext) {

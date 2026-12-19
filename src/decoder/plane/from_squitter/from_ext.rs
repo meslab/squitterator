@@ -24,6 +24,12 @@ impl Plane {
             20..=22 => {
                 self.update_from_ext_20_22(message);
             }
+            28 => {
+                self.update_from_ext_28(message, message_subtype);
+            }
+            29 => {
+                self.update_from_ext_29(message);
+            }
             31 => {
                 self.update_from_ext_31(message);
             }
@@ -101,7 +107,33 @@ impl Plane {
         self.surveillance_status = decoder::surveillance_status(message);
     }
 
+    pub(super) fn update_from_ext_28(&mut self, message: &[u32], message_subtype: u32) {
+        match message_subtype {
+            1 => {
+                self.emergency_state = decoder::emergency_state(message);
+                self.squawk = decoder::identity_squawk(message);
+            }
+            2 => {
+                self.threat_encounter = decoder::threat_encounter(message);
+            }
+            _ => {}
+        }
+    }
+
+    pub(super) fn update_from_ext_29(&mut self, message: &[u32]) {
+        let state = decoder::target_state(message);
+        self.selected_altitude = state.selected_altitude;
+        self.target_altitude_source = state.target_altitude_source.unwrap_or(' ');
+        self.barometric_pressure_setting = state.barometric_pressure_setting;
+        self.selected_heading = state.selected_heading;
+    }
+
     pub(super) fn update_from_ext_31(&mut self, message: &[u32]) {
         self.adsb_version = decoder::version(message);
+        let status = decoder::operational_status(message);
+        self.communication_capability = status.communication_capability;
+        self.operational_mode = status.operational_mode;
+        self.nacp = status.nacp;
+        self.nic_baro = status.nic_baro;
     }
 }
