@@ -1,5 +1,6 @@
 use squitterator::{
-    AppResult, Args, Planes, initialize_logger, set_observer_coords_from_str, spawn_reader_thread,
+    AppResult, Args, PassLog, Planes, initialize_logger, set_observer_coords_from_str,
+    spawn_reader_thread,
 };
 
 use clap::Parser;
@@ -34,7 +35,11 @@ fn main() -> AppResult<()> {
         set_observer_coords_from_str(coord_str);
     }
 
-    let planes = Planes::new();
+    let mut planes = Planes::new();
+    if let Some(sqlite_path) = &args.sqlite_log {
+        let pass_log = PassLog::open(sqlite_path)?;
+        planes = planes.with_pass_log(pass_log);
+    }
     let reader_thread = spawn_reader_thread(args, planes);
 
     // Wait for the reader thread to complete

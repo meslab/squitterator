@@ -3,6 +3,7 @@ mod counters;
 mod decoder;
 mod errors;
 mod logger;
+mod pass_log;
 mod reader;
 
 pub use arguments::Args;
@@ -12,6 +13,7 @@ pub use decoder::{
 };
 pub use errors::AppResult;
 pub use logger::initialize_logger;
+pub use pass_log::PassLog;
 pub use reader::spawn_reader_thread;
 pub(crate) use {
     counters::AppCounters,

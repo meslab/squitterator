@@ -49,6 +49,14 @@ pub struct Args {
     )]
     pub observer_coord: Option<String>,
 
+    #[clap(
+        short = 'S',
+        long,
+        default_value = None,
+        help = "Record passes to a SQLite file\nA pass ends after 15 minutes without a sighting"
+    )]
+    pub sqlite_log: Option<String>,
+
     #[clap(short = 'R', long, help = "Relaxed Capabilities check EHS")]
     pub relaxed: bool,
 

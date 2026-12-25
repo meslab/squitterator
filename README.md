@@ -24,6 +24,9 @@ Perl-based ADS-B / Mode S decoder study from 2013.
   the columns you pick, and aged out after a configurable timeout.
 - **Distance from your receiver.** Set your observer position and each aircraft's
   great-circle distance (haversine) is computed and displayed.
+- **Pass logging.** Record every aircraft pass to a SQLite database (`-S passes.db`):
+  one row per pass with its first and last fix — position, altitudes, speeds, weather
+  and more. A pass ends after 15 minutes without a sighting.
 - **File or live feed.** Decode a capture file (exits at EOF) or stream from a TCP
   source, reconnecting automatically every 5 s.
 - **Inspection tools.** Count squitters per downlink format, filter to specific DFs,
@@ -77,6 +80,7 @@ squitterator -c -s rec/squitters.txt        # count squitters by downlink format
 squitterator -f 17 -s rec/squitters.txt     # process only DF17 (ADS-B) frames
 squitterator -l errors.log -s rec/raw1.txt  # write log/error output to a file
 squitterator -O "53.3498,-6.2603" -t <host>:<port>   # set your receiver position
+squitterator -S passes.db -t <host>:<port>           # record passes to a SQLite database
 ```
 
 Run `squitterator -h` for the full, up-to-date help.
@@ -95,6 +99,7 @@ Run `squitterator -h` for the full, up-to-date help.
 | `-o` | `--order-by` | Sort key: `s` squawk, `a`/`A` altitude, `c`/`C` category, `N`/`S`/`E`/`W` location, `v`/`V` vertical rate. | `sA` |
 | `-O` | `--observer-coord` | Receiver position `"lat, lon"` used for distance calculations. | `52.664…, -8.622…` (Ireland) |
 | `-R` | `--relaxed` | Relax the EHS capability check for BDS 4.0 / 5.0 / 6.0. | off |
+| `-S` | `--sqlite-log` | Record passes to a SQLite `FILE` (see [Pass log](#pass-log)). | — |
 | `-s` | `--source` | Input file of hex squitters (mutually exclusive with `-t`). | `rec/squitters.txt` |
 | `-t` | `--tcp` | Connect to a TCP squitter feed; reconnects every 5 s (mutually exclusive with `-s`). | — |
 | `-u` | `--update` | Table refresh interval, in seconds. | `3` |
@@ -106,6 +111,36 @@ Run `squitterator -h` for the full, up-to-date help.
 > **Logging note.** Logging is off unless you pass `-l/--error-log FILE`; output goes
 > to that file, not stderr, so setting `RUST_LOG` alone has no effect. `-M` only has
 > an effect when combined with `-l`.
+
+## Pass log
+
+`-S/--sqlite-log FILE` opens (or creates) a SQLite database and records every aircraft
+the decoder sees. A **pass** is one continuous contact: sightings within 15 minutes of
+each other extend the same pass, while a gap of 15 minutes or more starts a new one.
+Passes also continue across restarts as long as the gap allows.
+
+The schema (managed by migrations via `PRAGMA user_version`; existing databases are
+upgraded in place, and one written by a newer squitterator is refused):
+
+| Table | Contents |
+| --- | --- |
+| `aircraft` | one row per ICAO 24-bit address |
+| `passes` | start/end time of each pass (RFC 3339, UTC) |
+| `pass_fixes` | the first (`role_id` 1) and last (`role_id` 2) fix of a pass |
+
+Each fix stores the decoded position (lat/lon), barometric and GNSS altitude, vertical
+rate, track and heading, ground speed, true/indicated airspeed, Mach number, air
+temperature, wind speed/direction, humidity, pressure, turbulence and squawk.
+
+Example — list every pass with its first fix:
+
+```sh
+sqlite3 passes.db "
+  SELECT a.icao, p.started_at, p.ended_at, f.lat, f.lon
+  FROM passes p
+  JOIN aircraft a   ON a.icao  = p.icao
+  JOIN pass_fixes f ON f.pass_id = p.id AND f.role_id = 1;"
+```
 
 ## Input formats
 
@@ -162,6 +197,8 @@ main
 A frame is represented as a `Vec<u32>` of hex nibbles, with bit positions 1-based and
 MSB-first. Decoding lives under `src/decoder/` (`adsb/`, `bds/`, `ehs/`, `downlink/`,
 `plane/`, `country/`, `meteo.rs`); the live table rendering is in `src/decoder/plane/`.
+With `-S`, every updated aircraft is also handed to `PassLog` (`src/pass_log.rs`),
+which records passes and fixes to SQLite.
 
 For the full decoding details — DF routing, CRC rules, ME type coverage, ES v2 field
 conversions, Comm-B/BDS registers — see [docs/decoding.md](docs/decoding.md).

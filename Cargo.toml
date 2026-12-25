@@ -10,6 +10,7 @@ ctrlc = "3.5.2"
 env_logger = "0.11.10"
 lazy_static = "1.5.0"
 log = "0.4.29"
+rusqlite = { version = "0.44.0", features = ["bundled"] }
 
 [profile.release]
 panic = "abort"
