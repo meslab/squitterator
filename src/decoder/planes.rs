@@ -1,7 +1,8 @@
-use log::debug;
+use log::{debug, error};
 
 use crate::AppCounters;
 use crate::Args;
+use crate::PassLog;
 use chrono::{DateTime, Utc};
 use std::{
     collections::HashMap,
@@ -15,13 +16,20 @@ use super::{
 
 pub struct Planes {
     pub aircrafts: Arc<RwLock<HashMap<u32, Plane>>>,
+    pass_log: Option<PassLog>,
 }
 
 impl Planes {
     pub fn new() -> Self {
         Planes {
             aircrafts: Arc::new(RwLock::new(HashMap::new())),
+            pass_log: None,
         }
+    }
+
+    pub fn with_pass_log(mut self, pass_log: PassLog) -> Self {
+        self.pass_log = Some(pass_log);
+        self
     }
 
     pub fn update_aircraft(
@@ -43,6 +51,12 @@ impl Planes {
                     }
                 })
                 .or_insert(Plane::from_downlink(downlink, icao));
+
+            if let (Some(plane), Some(pass_log)) = (planes.get(&icao), self.pass_log.as_mut())
+                && let Err(e) = pass_log.record(plane)
+            {
+                error!("Failed to record pass for {:06X}: {}", icao, e);
+            }
         }
     }
 
